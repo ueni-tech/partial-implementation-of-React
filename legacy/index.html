@@ -64,7 +64,7 @@
 
     <!-- 既存のjQueryスクリプト -->
     <script src="legacy.js"></script>
-    <!-- Reactアプリのビルド済みスクリプト（本番用） -->
-    <script src="./react-app.js"></script>
+    <!-- Reactアプリのビルド済みスクリプト（開発時はViteが自動挿入、本番は手動で追加） -->
+    <script type="module" src="/react-features/main.jsx"></script>
 </body>
 </html>

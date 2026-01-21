@@ -12,7 +12,7 @@ const __dirname = dirname(__filename);
 
 // パス設定
 const distDir = join(__dirname, 'dist');
-const prodHtmlPath = join(__dirname, 'index.prod.html');
+const legacyHtmlPath = join(__dirname, 'legacy', 'index.html');
 const distHtmlPath = join(distDir, 'index.html');
 
 // distディレクトリが存在しない場合は作成
@@ -20,37 +20,43 @@ if (!existsSync(distDir)) {
     mkdirSync(distDir, { recursive: true });
 }
 
-// index.prod.htmlをdist/index.htmlにコピーし、パスを調整
-if (existsSync(prodHtmlPath)) {
+// legacy/index.htmlをdist/index.htmlにコピーし、スクリプトタグを本番用に変更
+if (existsSync(legacyHtmlPath)) {
     console.log('本番用HTMLファイルをdist/に生成しています...');
-    let prodHtml = readFileSync(prodHtmlPath, 'utf-8');
+    let html = readFileSync(legacyHtmlPath, 'utf-8');
     
-    // dist/内に配置されるため、パスを調整
-    // ./dist/react-app.js → ./react-app.js
-    prodHtml = prodHtml.replace(/\.\/dist\/react-app\.js/g, './react-app.js');
-    // 静的ファイルのパスも調整（dist/内にコピーするため）
-    prodHtml = prodHtml.replace(/href="styles\.css"/g, 'href="./styles.css"');
-    prodHtml = prodHtml.replace(/src="legacy\.js"/g, 'src="./legacy.js"');
+    // 開発用のスクリプトタグを本番用に変更
+    html = html.replace(
+        /<script type="module" src="\/react-features\/main\.jsx"><\/script>/,
+        '<script src="./react-app.js"></script>'
+    );
     
-    writeFileSync(distHtmlPath, prodHtml, 'utf-8');
+    // 静的ファイルのパスを調整（dist/内にコピーするため）
+    html = html.replace(/href="styles\.css"/g, 'href="./styles.css"');
+    html = html.replace(/src="legacy\.js"/g, 'src="./legacy.js"');
+    
+    writeFileSync(distHtmlPath, html, 'utf-8');
     console.log('✓ dist/index.html を生成しました');
 } else {
-    console.log('警告: index.prod.htmlが見つかりません。');
+    console.log('警告: legacy/index.htmlが見つかりません。');
 }
 
-// 静的ファイルをdist/にコピー
-const staticFiles = ['styles.css', 'legacy.js'];
+// 静的ファイルをdist/にコピー（legacy/フォルダから）
+const staticFiles = [
+    { src: 'legacy/styles.css', dest: 'styles.css' },
+    { src: 'legacy/legacy.js', dest: 'legacy.js' }
+];
 
 console.log('静的ファイルをdist/にコピーしています...');
 for (const file of staticFiles) {
-    const srcPath = join(__dirname, file);
-    const destPath = join(distDir, file);
+    const srcPath = join(__dirname, file.src);
+    const destPath = join(distDir, file.dest);
     
     if (existsSync(srcPath)) {
         copyFileSync(srcPath, destPath);
-        console.log(`✓ ${file} をコピーしました`);
+        console.log(`✓ ${file.dest} をコピーしました`);
     } else {
-        console.log(`警告: ${file} が見つかりません。`);
+        console.log(`警告: ${file.src} が見つかりません。`);
     }
 }
 

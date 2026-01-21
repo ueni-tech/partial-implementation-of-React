@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     rollupOptions: {
-      input: './src/main.jsx',
+      input: './react-features/main.jsx',
       output: {
         entryFileNames: 'react-app.js',
         format: 'iife',
@@ -18,6 +18,6 @@ export default defineConfig({
     port: 3000,
     open: true
   },
-  // 開発環境でindex.htmlをルートとして使用
-  root: '.'
+  // 開発環境でlegacy/index.htmlをルートとして使用
+  root: 'legacy'
 });

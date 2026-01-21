@@ -37,24 +37,42 @@
 
 ### プロジェクト構造（フォルダ分け）
 
-複数のReact機能を管理しやすくするため、機能ごとにフォルダを分けます：
+レガシーコードとReact機能を明確に分離し、機能ごとにフォルダを分けます：
 
 ```
-src/
-├── reviews/                    # レビュー機能
-│   ├── ReviewApp.jsx          # メインコンポーネント
-│   ├── ReviewList.jsx         # レビュー一覧
-│   ├── ReviewForm.jsx         # 投稿フォーム
-│   └── styles/
-│       └── review.css         # レビュー用スタイル
-├── recommendations/            # おすすめ商品機能
-│   ├── RecommendationApp.jsx  # メインコンポーネント
-│   ├── RecommendationList.jsx # 商品一覧
-│   ├── ProductCard.jsx         # 商品カード
-│   └── styles/
-│       └── recommendation.css # おすすめ商品用スタイル
-└── main.jsx                   # エントリーポイント（複数のマウントポイントを管理）
+project/
+├── legacy/                     # 既存のjQueryベースコード
+│   ├── index.html             # 商品詳細ページ
+│   ├── legacy.js              # jQuery既存機能
+│   └── styles.css             # 既存スタイル
+├── react-features/             # React機能（新規追加）
+│   ├── reviews/               # レビュー機能
+│   │   ├── index.jsx         # 機能のエントリーポイント
+│   │   ├── ReviewList.jsx    # レビュー一覧
+│   │   ├── ReviewForm.jsx    # 投稿フォーム
+│   │   └── styles/
+│   │       └── review.css    # レビュー用スタイル
+│   ├── recommendations/       # おすすめ商品機能
+│   │   ├── index.jsx         # 機能のエントリーポイント
+│   │   ├── RecommendationList.jsx # 商品一覧
+│   │   ├── ProductCard.jsx   # 商品カード
+│   │   └── styles/
+│   │       └── recommendation.css # おすすめ商品用スタイル
+│   ├── shared/                # 共通コンポーネント
+│   │   ├── Button.jsx        # 共通ボタンコンポーネント
+│   │   └── Modal.jsx         # 共通モーダルコンポーネント
+│   └── main.jsx              # 全機能のエントリーポイント
+├── vite.config.js
+├── build-prod.js
+└── package.json
 ```
+
+**重要なポイント：**
+- `legacy/`フォルダ：既存のjQueryコードを集約
+- `react-features/`フォルダ：すべてのReact機能を管理
+- 各機能フォルダに`index.jsx`：機能のエントリーポイントとして機能をエクスポート
+- `shared/`フォルダ：複数の機能で使用する共通コンポーネント
+- `main.jsx`：各機能の`index.jsx`をインポートしてマウント
 
 ### 前提知識
 
@@ -104,19 +122,19 @@ npm run dev
 
 実装を始める前に、既存のコードを確認しましょう。
 
-### `index.html`
+### `legacy/index.html`
 
 商品詳細ページのHTMLです。以下の要素が含まれています：
 
 - ヘッダー（ナビゲーション）
 - 商品情報表示エリア
 - **Reactアプリをマウントする場所**（複数のマウントポイント）
-  - `<div id="review-app-root"></div>` - レビュー機能用（52行目）
-  - `<div id="recommendation-app-root"></div>` - おすすめ商品機能用（後で追加）
+  - `<div id="review-app-root"></div>` - レビュー機能用
+  - `<div id="recommendation-app-root"></div>` - おすすめ商品機能用
 - フッター
-- Reactアプリのスクリプト読み込み（65行目）
+- Reactアプリのスクリプト読み込み（`/react-features/main.jsx`）
 
-### `legacy.js`
+### `legacy/legacy.js`
 
 jQueryで実装された既存機能です：
 
@@ -126,15 +144,16 @@ jQueryで実装された既存機能です：
 
 このファイルを参考に、ローカルストレージの使い方を理解しましょう。
 
-### `styles.css`
+### `legacy/styles.css`
 
-既存のスタイルシートです。各機能用のスタイルは、それぞれのフォルダ内の`styles/`ディレクトリに定義されます。
+既存のスタイルシートです。各機能用のスタイルは、`react-features/`内の各機能フォルダの`styles/`ディレクトリに定義されます。
 
 ### 確認ポイント
 
-1. `index.html`の52行目に`<div id="review-app-root"></div>`があることを確認
-2. `legacy.js`でローカルストレージがどのように使われているか確認
-3. プロジェクト構造を理解する（フォルダ分けの構造）
+1. `legacy/index.html`に`<div id="review-app-root"></div>`があることを確認
+2. `legacy/legacy.js`でローカルストレージがどのように使われているか確認
+3. プロジェクト構造を理解する（`legacy/`と`react-features/`に分離された構造）
+4. `react-features/`フォルダ内の構造を確認
 
 ---
 
@@ -156,11 +175,11 @@ jQueryで実装された既存機能です：
 
 #### 作業内容
 
-1. `src/reviews/` フォルダを作成します
-2. `src/reviews/styles/` フォルダを作成します
-3. `src/reviews/ReviewList.jsx` ファイルを作成します
+1. `react-features/reviews/` フォルダは既に作成されています
+2. `react-features/reviews/styles/` フォルダも既に作成されています（`review.css`が配置済み）
+3. `react-features/reviews/ReviewList.jsx` ファイルを作成します
 
-2. 以下の要件を満たすコンポーネントを実装してください：
+以下の要件を満たすコンポーネントを実装してください：
 
    **要件：**
    - コンポーネント名は `ReviewList`
@@ -188,7 +207,7 @@ jQueryで実装された既存機能です：
      ```
    - 条件分岐には `if` 文または三項演算子を使用
    - `map`メソッドで配列をループ処理
-   - CSSクラス名は `review-list`、`review-item` など、`src/reviews/styles/review.css` に定義されているクラスを使用
+   - CSSクラス名は `review-list`、`review-item` など、`react-features/reviews/styles/review.css` に定義されているクラスを使用
    - CSSファイルをインポート：`import './styles/review.css';`
 
    **使用するCSSクラス（参考）：**
@@ -223,7 +242,7 @@ jQueryで実装された既存機能です：
 
 #### 作業内容
 
-1. `src/reviews/ReviewForm.jsx` ファイルを作成します
+1. `react-features/reviews/ReviewForm.jsx` ファイルを作成します
 
 2. 以下の要件を満たすコンポーネントを実装してください：
 
@@ -258,7 +277,7 @@ jQueryで実装された既存機能です：
      const [comment, setComment] = useState('');
      ```
    - フォーム要素の `value` と `onChange` を設定
-   - CSSクラス名は `review-form`、`review-form-input` など、`src/reviews/styles/review.css` に定義されているクラスを使用
+   - CSSクラス名は `review-form`、`review-form-input` など、`react-features/reviews/styles/review.css` に定義されているクラスを使用
    - CSSファイルをインポート：`import './styles/review.css';`
 
    **使用するCSSクラス（参考）：**
@@ -289,7 +308,8 @@ jQueryで実装された既存機能です：
 
 #### 作業内容
 
-1. `src/reviews/ReviewApp.jsx` ファイルを作成します
+1. `react-features/reviews/ReviewApp.jsx` ファイルを作成します
+2. `react-features/reviews/index.jsx` ファイルを作成します（機能のエントリーポイント）
 
 2. 以下の要件を満たすコンポーネントを実装してください：
 
@@ -383,13 +403,13 @@ jQueryで実装された既存機能です：
 
 #### 作業内容
 
-1. `src/main.jsx` ファイルを作成します
+1. `react-features/main.jsx` ファイルを作成します
 
 2. 以下の要件を満たすコードを実装してください：
 
    **要件：**
    - `react` と `react-dom/client` から必要な関数をインポート
-   - 各機能のメインコンポーネントをインポート（現在は`ReviewApp`のみ）
+   - 各機能の`index.jsx`からメインコンポーネントをインポート（現在は`reviews`のみ）
    - 各マウントポイントに対してReactアプリを初期化する関数を作成
    - DOMが読み込まれた後にすべてのReactアプリをマウント
 
@@ -399,7 +419,7 @@ jQueryで実装された既存機能です：
    ```javascript
    import React from 'react';
    import { createRoot } from 'react-dom/client';
-   import ReviewApp from './reviews/ReviewApp';
+   import ReviewApp from './reviews'; // index.jsxからインポート
    ```
 
    **4-2. レビューアプリを初期化する関数**
@@ -430,7 +450,36 @@ jQueryで実装された既存機能です：
    }
    ```
 
-   **4-4. DOMの読み込み状態を確認**
+   **4-4. 新しい機能を追加する場合のパターン**
+   
+   新しい機能（例：おすすめ商品機能）を追加する場合：
+   ```javascript
+   // インポート
+   import RecommendationApp from './recommendations'; // index.jsxから
+   
+   // 初期化関数
+   function initRecommendationApp() {
+     const rootElement = document.getElementById('recommendation-app-root');
+     if (!rootElement) {
+       console.warn('recommendation-app-root 要素が見つかりません');
+       return;
+     }
+     const root = createRoot(rootElement);
+     root.render(
+       <React.StrictMode>
+         <RecommendationApp />
+       </React.StrictMode>
+     );
+   }
+   
+   // initAllReactAppsに追加
+   function initAllReactApps() {
+     initReviewApp();
+     initRecommendationApp(); // 追加
+   }
+   ```
+
+   **4-5. DOMの読み込み状態を確認**
    ```javascript
    if (document.readyState === 'loading') {
      document.addEventListener('DOMContentLoaded', initAllReactApps);
@@ -496,10 +545,10 @@ npm run dev
 3. **よくある問題**
 
    **問題：Reactアプリが表示されない**
-   - `review-app-root` 要素が存在するか確認（`index.html`の52行目）
+   - `review-app-root` 要素が存在するか確認（`legacy/index.html`）
    - コンソールにエラーがないか確認
-   - `main.jsx` が正しく読み込まれているか確認
-   - インポートパスが正しいか確認
+   - `react-features/main.jsx` が正しく読み込まれているか確認
+   - インポートパスが正しいか確認（`./reviews`のように`index.jsx`からインポート）
 
    **問題：スタイルが適用されない**
    - `review.css` がインポートされているか確認
@@ -532,27 +581,27 @@ npm run build
 
 ### ステップ2: 本番用HTMLファイルの準備
 
-開発環境では `index.html` で `<script type="module" src="/src/main.jsx"></script>` を使用していますが、本番環境ではビルド済みのファイルを読み込む必要があります。
+開発環境では `legacy/index.html` で `<script type="module" src="/react-features/main.jsx"></script>` を使用していますが、本番環境ではビルド済みのファイルを読み込む必要があります。
 
-#### 方法1: 既存のindex.htmlを本番用に変更
+#### 方法1: 既存のindex.htmlを本番用に変更（非推奨）
 
-`index.html` の65行目を以下のように変更します：
+`legacy/index.html` のスクリプトタグを以下のように変更します：
 
 **開発環境用（現在）：**
 ```html
-<script type="module" src="/src/main.jsx"></script>
+<script type="module" src="/react-features/main.jsx"></script>
 ```
 
 **本番環境用：**
 ```html
-<script src="./dist/react-app.js"></script>
+<script src="./react-app.js"></script>
 ```
 
-**注意：** 開発と本番で切り替える場合は、環境変数やビルドスクリプトで自動化することを推奨します。
+**注意：** 開発と本番で切り替える場合は、環境変数やビルドスクリプトで自動化することを推奨します。この方法は推奨しません。
 
 #### 方法2: 本番用HTMLファイルをdist/に生成（推奨）
 
-プロジェクトには既に `index.prod.html` が用意されています。このファイルを基に、ビルド時に `dist/index.html` が自動生成されます。
+`build-prod.js`スクリプトが、`legacy/index.html`を基に本番用の`dist/index.html`を自動生成します。
 
 **自動化されたビルド（推奨）：**
 ```bash
@@ -561,11 +610,11 @@ npm run build:prod
 
 このコマンドは以下を実行します：
 1. `vite build` でReactアプリをビルド
-2. `index.prod.html` を `dist/index.html` にコピー（パスを自動調整）
+2. `legacy/index.html` を `dist/index.html` にコピーし、スクリプトタグを本番用（`./react-app.js`）に変更
 3. 静的ファイル（`styles.css`、`legacy.js`）を `dist/` にコピー
 
 **重要なポイント：**
-- 開発用の `index.html` は変更されません（常に `/src/main.jsx` を読み込む）
+- 開発用の `legacy/index.html` は変更されません（常に `/react-features/main.jsx` を読み込む）
 - 本番環境では `dist/index.html` を使用します
 - `dist/` ディレクトリに完全な本番環境が生成されます
 
@@ -584,8 +633,8 @@ dist/
 
 **重要：** 
 - `dist/` ディレクトリ内のファイルのみを本番環境にデプロイします
-- `src/` ディレクトリや `node_modules/` は本番環境には不要です
-- 開発用の `index.html` は変更されないため、開発を続けることができます
+- `react-features/` ディレクトリや `node_modules/` は本番環境には不要です
+- 開発用の `legacy/index.html` は変更されないため、開発を続けることができます
 
 ### ステップ4: デプロイ方法
 
@@ -595,7 +644,7 @@ dist/
 
 1. ビルドコマンドを設定：`npm run build`
 2. 公開ディレクトリを設定：`dist` または `.`（ルート）
-3. 本番用HTMLファイルを使用する場合は、ビルド後の処理で `index.prod.html` を `index.html` にコピー
+3. ビルド後の処理で `legacy/index.html` を `dist/index.html` にコピーし、スクリプトタグを本番用に変更
 
 **例：Netlify の場合**
 - Build command: `npm run build:prod`
@@ -633,6 +682,7 @@ dist/
 
 - [ ] ページが正しく表示される
 - [ ] Reactアプリが読み込まれ、レビューセクションが表示される
+- [ ] おすすめ商品セクションが表示される（パート2実装後）
 - [ ] レビュー投稿機能が動作する
 - [ ] ローカルストレージにデータが保存される
 - [ ] ブラウザのコンソールにエラーがない
@@ -744,11 +794,14 @@ dist/
 
 1. ✅ Reactコンポーネントの作成方法
 2. ✅ 既存のjQueryページへのReact統合方法
-3. ✅ 複数のReact機能をフォルダ分けで管理する方法
-4. ✅ 複数のマウントポイントを管理する方法
-5. ✅ ローカルストレージを使ったデータ永続化
-6. ✅ `useState`と`useEffect`の使い方
-7. ✅ 既存のjQuery機能とReact機能の連携方法
+3. ✅ レガシーコードとReact機能を分離するフォルダ構成
+4. ✅ 複数のReact機能をフォルダ分けで管理する方法
+5. ✅ 各機能に`index.jsx`エントリーポイントを作成する方法
+6. ✅ 複数のマウントポイントを管理する方法
+7. ✅ ローカルストレージを使ったデータ永続化
+8. ✅ `useState`と`useEffect`の使い方
+9. ✅ 既存のjQuery機能とReact機能の連携方法
+10. ✅ `shared/`フォルダを使った共通コンポーネントの管理
 
 ### 次のステップ
 
@@ -778,9 +831,10 @@ dist/
 ### Q: Reactアプリが表示されない
 
 **A:** ブラウザのコンソールを確認してください。エラーメッセージが表示されている可能性があります。また、以下の点を確認してください：
-- `main.jsx`が正しく作成されているか
-- インポートパスが正しいか
-- `review-app-root`要素が存在するか
+- `react-features/main.jsx`が正しく作成されているか
+- インポートパスが正しいか（`./reviews`のように`index.jsx`からインポート）
+- `legacy/index.html`に`review-app-root`要素が存在するか確認
+- Viteの設定で`react-features/main.jsx`が正しく指定されているか
 
 ### Q: スタイルが適用されない
 

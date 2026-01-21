@@ -45,7 +45,9 @@ npm run dev
 
 ブラウザで `http://localhost:3000` が自動的に開きます。
 
-**注意：この時点では、まだReactコンポーネントが作成されていないため、レビューセクションは表示されません。これは正常です。**
+**注意：**
+- Viteは`legacy/index.html`をルートとして使用します
+- この時点では、まだReactコンポーネントが作成されていないため、レビューセクションは表示されません。これは正常です。
 
 ### 3. ハンズオンの開始
 
@@ -56,19 +58,22 @@ npm run dev
 手順書に従って、以下のファイルを自分で作成していきます：
 
 **パート1: レビュー機能**
-- `src/reviews/ReviewList.jsx` - レビュー一覧コンポーネント
-- `src/reviews/ReviewForm.jsx` - レビュー投稿フォームコンポーネント
-- `src/reviews/ReviewApp.jsx` - メインコンポーネント
-- `src/reviews/styles/review.css` - レビュー用スタイル
+- `react-features/reviews/ReviewList.jsx` - レビュー一覧コンポーネント
+- `react-features/reviews/ReviewForm.jsx` - レビュー投稿フォームコンポーネント
+- `react-features/reviews/ReviewApp.jsx` - メインコンポーネント
+- `react-features/reviews/index.jsx` - 機能のエントリーポイント
+- `react-features/reviews/styles/review.css` - レビュー用スタイル（既に配置済み）
 
 **パート2: おすすめ商品機能**
-- `src/recommendations/ProductCard.jsx` - 商品カードコンポーネント
-- `src/recommendations/RecommendationList.jsx` - 商品一覧コンポーネント
-- `src/recommendations/RecommendationApp.jsx` - メインコンポーネント
-- `src/recommendations/styles/recommendation.css` - おすすめ商品用スタイル
+- `react-features/recommendations/ProductCard.jsx` - 商品カードコンポーネント
+- `react-features/recommendations/RecommendationList.jsx` - 商品一覧コンポーネント
+- `react-features/recommendations/RecommendationApp.jsx` - メインコンポーネント
+- `react-features/recommendations/index.jsx` - 機能のエントリーポイント
+- `react-features/recommendations/styles/recommendation.css` - おすすめ商品用スタイル
 
 **共通**
-- `src/main.jsx` - エントリーポイント（複数のマウントポイントを管理）
+- `react-features/main.jsx` - 全機能のエントリーポイント（複数のマウントポイントを管理）
+- `react-features/shared/` - 共通コンポーネント（必要に応じて作成）
 
 ### 4. ビルド（本番用）
 
@@ -86,7 +91,7 @@ npm run build:prod
 
 `build:prod` コマンドは、以下を実行します：
 1. Reactアプリをビルド（`dist/react-app.js`）
-2. 本番用HTMLファイルを `dist/index.html` に生成
+2. `legacy/index.html`を`dist/index.html`にコピーし、スクリプトタグを本番用に変更
 3. 静的ファイル（`styles.css`、`legacy.js`）を `dist/` にコピー
 
 **重要なポイント：**
