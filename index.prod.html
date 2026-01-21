@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品詳細 - ECサイト</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <h1 class="logo">ECサイト</h1>
+            <nav class="nav">
+                <a href="#" class="nav-link">ホーム</a>
+                <a href="#" class="nav-link">商品一覧</a>
+                <a href="#" class="nav-link">カート</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="product-detail">
+                <div class="product-image">
+                    <img src="https://placehold.jp/400x400.png" alt="商品画像" id="product-img">
+                </div>
+                <div class="product-info">
+                    <h2 class="product-name" id="product-name">サンプル商品名</h2>
+                    <p class="product-price" id="product-price">¥9,800</p>
+                    <p class="product-description">
+                        この商品は高品質な素材を使用しており、長くお使いいただけます。
+                        デザインもシンプルで使いやすく、多くのお客様にご好評いただいております。
+                    </p>
+                    <div class="product-actions">
+                        <label for="quantity">数量:</label>
+                        <select id="quantity" class="quantity-select">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                        <button id="add-to-cart" class="btn btn-primary">カートに追加</button>
+                    </div>
+                    <div id="cart-message" class="cart-message"></div>
+                </div>
+            </div>
+
+            <!-- Reactアプリをマウントする場所 -->
+            <div id="review-app-root"></div>
+            
+            <!-- おすすめ商品機能のマウントポイント -->
+            <div id="recommendation-app-root"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2024 ECサイト. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 既存のjQueryスクリプト -->
+    <script src="legacy.js"></script>
+    <!-- Reactアプリのビルド済みスクリプト（本番用） -->
+    <script src="./react-app.js"></script>
+</body>
+</html>
