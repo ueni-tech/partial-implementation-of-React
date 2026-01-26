@@ -37,9 +37,9 @@ export default function ReviewApp() {
     saveReviews(updatedReviews)
   }
 
+
   useEffect(() => {
-    const loadReviews = loadReviews();
-    setReviews(loadReviews);
+    setReviews(loadReviews());
   }, []);
 
   return (

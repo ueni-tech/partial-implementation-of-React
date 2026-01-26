@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-export default function ReviewForm(onReviewSubmit) {
+export default function ReviewForm({onReviewSubmit}) {
   const [name, setName] = useState('');
   const [comment, setComment] = useState('');
 
