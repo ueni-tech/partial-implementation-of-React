@@ -43,8 +43,9 @@ if (existsSync(legacyHtmlPath)) {
 
 // 静的ファイルをdist/にコピー（legacy/フォルダから）
 const staticFiles = [
-    { src: 'legacy/styles.css', dest: 'styles.css' },
-    { src: 'legacy/legacy.js', dest: 'legacy.js' }
+  { src: 'legacy/styles.css', dest: 'styles.css' },
+  { src: 'legacy/legacy.js', dest: 'legacy.js' },
+  { src: 'legacy/dist/react-app.js', dest: 'react-app.js' }  // ← これを追加
 ];
 
 console.log('静的ファイルをdist/にコピーしています...');
