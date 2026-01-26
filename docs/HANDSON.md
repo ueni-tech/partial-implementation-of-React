@@ -249,6 +249,7 @@ jQueryで実装された既存機能です：
    **要件：**
    - コンポーネント名は `ReviewForm`
    - `onReviewSubmit` というpropsを受け取る（関数）
+     - **注意：この`onReviewSubmit`は次のステップ（ステップ3）で実装される親コンポーネント（`ReviewApp`）から渡されます。今はpropsとして受け取るだけの実装をしてください。**
    - 名前入力フィールド（`<input type="text">`）
    - コメント入力フィールド（`<textarea>`）
    - 送信ボタン（`<button type="submit">`）
@@ -267,6 +268,7 @@ jQueryで実装された既存機能です：
        }
        ```
      - `onReviewSubmit` を呼び出して親コンポーネントにデータを渡す
+       - **例：`onReviewSubmit(newReview)` のように呼び出す**
      - フォームをリセット（名前とコメントを空文字列に）
 
    **ヒント：**
@@ -296,7 +298,10 @@ jQueryで実装された既存機能です：
 - [ ] `useState` が正しく使われているか
 - [ ] フォームの各フィールドが正しく動作するか
 - [ ] バリデーションが正しく機能するか
-- [ ] フォーム送信時に `onReviewSubmit` が呼ばれるか
+- [ ] `onReviewSubmit`プロップを受け取る実装がされているか
+- [ ] フォーム送信時に `onReviewSubmit` を呼び出す実装がされているか
+
+**注意：この時点では、親コンポーネント（`ReviewApp`）がまだ実装されていないため、`onReviewSubmit`の動作確認は次のステップ（ステップ3）で行います。**
 
 ---
 
@@ -311,7 +316,11 @@ jQueryで実装された既存機能です：
 1. `react-features/reviews/ReviewApp.jsx` ファイルを作成します
 2. `react-features/reviews/index.jsx` ファイルを作成します（機能のエントリーポイント）
 
-2. 以下の要件を満たすコンポーネントを実装してください：
+**重要：まず`ReviewApp.jsx`を実装し、その後`index.jsx`を作成します。**
+
+### ReviewApp.jsx の実装
+
+以下の要件を満たすコンポーネントを実装してください：
 
    **要件：**
    - コンポーネント名は `ReviewApp`
@@ -346,8 +355,26 @@ jQueryで実装された既存機能です：
    ```javascript
    const loadReviews = () => {
      // localStorage.getItem('reviews') でデータを取得
+     const storedReviews = localStorage.getItem('reviews');
      // データがある場合は JSON.parse() でパース
+     if (storedReviews) {
+       return JSON.parse(storedReviews);
+     }
      // データがない場合は初期データを返す
+     return [
+       {
+         id: 1,
+         name: '山田太郎',
+         comment: 'とても良い商品でした。品質も良く、長く使えそうです。',
+         date: '2024/01/15 10:30'
+       },
+       {
+         id: 2,
+         name: '佐藤花子',
+         comment: 'デザインがシンプルで使いやすいです。おすすめします！',
+         date: '2024/01/20 14:20'
+       }
+     ];
    };
    ```
 
@@ -355,6 +382,7 @@ jQueryで実装された既存機能です：
    ```javascript
    const saveReviews = (newReviews) => {
      // localStorage.setItem('reviews', JSON.stringify(newReviews)) で保存
+     localStorage.setItem('reviews', JSON.stringify(newReviews));
    };
    ```
 
@@ -362,18 +390,42 @@ jQueryで実装された既存機能です：
    ```javascript
    const handleReviewSubmit = (newReview) => {
      // 新しいレビューを既存のレビューリストの先頭に追加
+     const updatedReviews = [newReview, ...reviews];
      // setReviews で状態を更新
+     setReviews(updatedReviews);
      // saveReviews でローカルストレージに保存
+     saveReviews(updatedReviews);
    };
    ```
+   
+   **重要：この`handleReviewSubmit`関数を`ReviewForm`コンポーネントに`onReviewSubmit`プロップとして渡します。**
 
    **3-4. useEffect でマウント時にデータを読み込む**
    ```javascript
    useEffect(() => {
      // loadReviews() を呼び出してレビューを読み込む
+     const loadedReviews = loadReviews();
      // setReviews で状態を更新
+     setReviews(loadedReviews);
    }, []); // 依存配列は空（マウント時のみ実行）
    ```
+
+   **3-5. コンポーネントのJSX構造**
+   
+   `ReviewApp`コンポーネントのreturn文で、`ReviewForm`と`ReviewList`を使用します：
+   ```jsx
+   return (
+     <div className="review-app">
+       <h2 className="review-app-title">商品レビュー</h2>
+       <ReviewForm onReviewSubmit={handleReviewSubmit} />
+       <ReviewList reviews={reviews} />
+     </div>
+   );
+   ```
+   
+   **重要なポイント：**
+   - `ReviewForm`に`onReviewSubmit={handleReviewSubmit}`を渡すことで、フォーム送信時に`handleReviewSubmit`が呼ばれます
+   - `ReviewList`に`reviews={reviews}`を渡すことで、現在のレビューリストが表示されます
 
    **ヒント：**
    - `useState` と `useEffect` のインポート：`import { useState, useEffect } from 'react';`
@@ -385,13 +437,33 @@ jQueryで実装された既存機能です：
    - `.review-app` - アプリのコンテナ
    - `.review-app-title` - アプリのタイトル
 
+### index.jsx の実装
+
+`react-features/reviews/index.jsx`ファイルを作成し、`ReviewApp`コンポーネントをエクスポートします。
+
+**実装内容：**
+```jsx
+import ReviewApp from './ReviewApp';
+
+export default ReviewApp;
+```
+
+**説明：**
+- この`index.jsx`は、レビュー機能のエントリーポイントとして機能します
+- 他のファイル（`react-features/main.jsx`など）から`import ReviewApp from './reviews';`のようにインポートする際、自動的にこの`index.jsx`が読み込まれます
+- これにより、機能の内部構造を隠蔽し、外部からは`./reviews`というパスだけで機能を利用できるようになります
+
 #### チェックポイント
 
-- [ ] ファイルが正しく作成されたか
+- [ ] ファイルが正しく作成されたか（`ReviewApp.jsx`と`index.jsx`）
 - [ ] `useState` と `useEffect` が正しく使われているか
 - [ ] ローカルストレージからデータが読み込まれるか
+- [ ] `handleReviewSubmit`関数が正しく実装されているか
+- [ ] `ReviewForm`に`onReviewSubmit={handleReviewSubmit}`が渡されているか
+- [ ] `ReviewList`に`reviews={reviews}`が渡されているか
 - [ ] 新しいレビューが追加されるか
 - [ ] ローカルストレージにデータが保存されるか
+- [ ] `index.jsx`で`ReviewApp`が正しくエクスポートされているか
 
 ---
 
